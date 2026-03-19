@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHEL V5.2 - CYBER CIRCUIT CORE 🦉⚛️</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <canvas id="bg_circuits"></canvas>
+
+    <h3 style="text-align: center; letter-spacing: 6px; color: var(--accent); margin: 10px 0;">CORE FUSION V5.3 🚀</h3>
+
+    <div class="card" style="border-color: #333;">
+        <div class="grid-header" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+            <div><small>Fecha</small><input type="date" id="f_fecha" onchange="syncTotales()"></div>
+            <div><small>Turno</small><input type="text" id="f_turno" value="1 A" oninput="save()"></div>
+            <div><small>Horas</small><input type="number" id="f_hrs" value="12" oninput="syncTotales()"></div>
+        </div>
+
+        <div class="row-nombres" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+            <div style="grid-column: span 2;">
+                <small>Supervisor</small>
+                <input type="text" id="h_sup" list="lista_supervisores" placeholder="Supervisor" oninput="save()">
+            </div>
+            <div>
+                <small>ILUO A</small>
+                <input type="text" id="h_iluoa" list="lista_operadores" placeholder="Op A" oninput="save()">
+            </div>
+            <div>
+                <small>ILUO B</small>
+                <input type="text" id="h_iluob" list="lista_operadores" placeholder="Op B" oninput="save()">
+            </div>
+        </div>
+    </div>
+
+    <main style="padding-bottom: 120px;">
+        <div id="app" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px;">
+        </div>
+
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px;">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center">
+                    <h4>Premezclas</h4>
+                    <label style="font-size:10px; color:var(--accent)"><input type="checkbox" id="chk_pre" checked>
+                        WA</label>
+                </div>
+                <textarea id="f_pre" rows="2" placeholder="Notas premezcla..." oninput="save()"></textarea>
+            </div>
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center">
+                    <h4>Tolvas Pulmón</h4>
+                    <label style="font-size:10px; color:var(--accent)"><input type="checkbox" id="chk_tol" checked>
+                        WA</label>
+                </div>
+                <div id="tolvas_hud" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px;"></div>
+            </div>
+        </div>
+
+        <div class="grid-main no-print"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px;">
+            <div class="card">
+                <h4>Seguridad</h4>
+                <div class="grid-5" style="display: grid; grid-template-columns: repeat(5, 1fr); gap:5px;">
+                    <div><small>Roj</small><input type="number" id="k_troja" value="0" oninput="updateSecurityStatus()">
+                    </div>
+                    <div><small>Ama</small><input type="number" id="k_tamari" value="0"
+                            oninput="updateSecurityStatus()"></div>
+                    <div><small>OPL</small><input type="number" id="k_opl" value="0" oninput="updateSecurityStatus()">
+                    </div>
+                    <div><small>Inci</small><input type="number" id="k_inci" value="0" oninput="updateSecurityStatus()">
+                    </div>
+                    <div><small>Acci</small><input type="number" id="k_acci" value="0" oninput="updateSecurityStatus()">
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h4>Jumbos Pendientes (Meta 12)</h4>
+                <div class="grid-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                    <div><small>L1</small><input type="number" id="j_l1" value="0" style="text-align:center;"
+                            oninput="updateJumboColor(this)"></div>
+                    <div><small>L2</small><input type="number" id="j_l2" value="0" style="text-align:center;"
+                            oninput="updateJumboColor(this)"></div>
+                    <div><small>L3</small><input type="number" id="j_l3" value="0" style="text-align:center;"
+                            oninput="updateJumboColor(this)"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="p-section header-table">
+        <table style="width:100%; border:2px solid black;">
+            <tr>
+                <td rowspan="2" style="width:15%; font-weight:bold; font-size:20px;">AETHEL</td>
+                <td colspan="2" style="text-align:center; font-weight:bold; background:#eee;">REPORTE DE OPERACIÓN
+                    EXTRUSIÓN</td>
+            </tr>
+            <tr>
+                <td><strong>ILUO:</strong> <span id="p_iluob_n"></span></td>
+                <td><strong>FECHA:</strong> <span id="p_fecha"></span> | <strong>TURNO:</strong> <span
+                        id="p_turno"></span></td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="print-table" style="margin-top:10px;">
+        <thead>
+            <tr style="background:#eee;">
+                <th>EXTRUSIÓN</th>
+                <th>LÍNEA 1</th>
+                <th>LÍNEA 2</th>
+                <th>LÍNEA 3</th>
+                <th>TOTAL</th>
+                <th>OBJETIVO</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>TONELADAS</strong></td>
+                <td id="p_ton_l1"></td>
+                <td id="p_ton_l2"></td>
+                <td id="p_ton_l3"></td>
+                <td id="p_ton_total" style="background:#f9f9f9; font-weight:bold;"></td>
+                <td id="p_obj_85" style="font-weight:bold;">85% Obj</td>
+            </tr>
+            <tr>
+                <td><strong>OEE %</strong></td>
+                <td id="p_oee_l1"></td>
+                <td id="p_oee_l2"></td>
+                <td id="p_oee_l3"></td>
+                <td id="p_oee_total" style="background:#f9f9f9; font-weight:bold;"></td>
+                <td>85%</td>
+            </tr>
+            <tr>
+                <td><strong>JUMBOS</strong></td>
+                <td id="p_j_l1"></td>
+                <td id="p_j_l2"></td>
+                <td id="p_j_l3"></td>
+                <td id="p_j_total" style="background:#f9f9f9; font-weight:bold;"></td>
+                <td>12</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="print-table" style="margin-top:10px;">
+        <thead>
+            <tr style="background:#eee;">
+                <th colspan="5">SEGURIDAD</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>ACCIDENTES:</strong> <span id="p_s_acci">0</span></td>
+                <td><strong>INCIDENTES:</strong> <span id="p_s_inci">0</span></td>
+                <td><strong>AMARILLAS:</strong> <span id="p_s_ama">0</span></td>
+                <td><strong>ROJAS:</strong> <span id="p_s_roja">0</span></td>
+                <td><strong>OPL:</strong> <span id="p_s_opl">0</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="print-table" style="margin-top:10px;">
+        <thead>
+            <tr style="background:#eee;">
+                <th>PAROS EXTRUSIÓN</th>
+                <th>LÍNEA 1</th>
+                <th>LÍNEA 2</th>
+                <th>LÍNEA 3</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>OPERADOR</strong></td>
+                <td id="p_op_l1"></td>
+                <td id="p_op_l2"></td>
+                <td id="p_op_l3"></td>
+            </tr>
+            <tr>
+                <td><strong>TOTAL EVENTOS</strong></td>
+                <td id="p_num_l1"></td>
+                <td id="p_num_l2"></td>
+                <td id="p_num_l3"></td>
+            </tr>
+            <tr>
+                <td><strong>MINUTOS TOTALES</strong></td>
+                <td id="p_min_l1"></td>
+                <td id="p_min_l2"></td>
+                <td id="p_min_l3"></td>
+            </tr>
+            <tr>
+                <td><strong>PAROS OPE (Etiq)</strong></td>
+                <td id="p_e_ope_l1"></td>
+                <td id="p_e_ope_l2"></td>
+                <td id="p_e_ope_l3"></td>
+            </tr>
+            <tr>
+                <td><strong>PAROS MEC (Etiq)</strong></td>
+                <td id="p_e_mec_l1"></td>
+                <td id="p_e_mec_l2"></td>
+                <td id="p_e_mec_l3"></td>
+            </tr>
+            <tr>
+                <td><strong>PAROS QUA (Etiq)</strong></td>
+                <td id="p_e_qua_l1"></td>
+                <td id="p_e_qua_l2"></td>
+                <td id="p_e_qua_l3"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div
+        style="margin-top: 60px; display: flex; justify-content: space-around; text-align: center; font-family: sans-serif;">
+        <div style="width: 35%; border-top: 1px solid black; padding-top: 5px;">
+            <span id="p_firma_iluo" style="text-transform: uppercase; font-weight: bold;"></span><br>
+            <small style="color: black;">FIRMA ILUO</small>
+        </div>
+        <div style="width: 35%; border-top: 1px solid black; padding-top: 5px;">
+            <span id="p_firma_sup" style="text-transform: uppercase; font-weight: bold;"></span><br>
+            <small style="color: black;">FIRMA SUPERVISOR</small>
+        </div>
+    </div>
+    </div>
+
+    <div class="footer no-print">
+        <div id="fusion_core_panel" onclick="pulseCoreOnClick()">
+            <canvas id="core_canvas"></canvas>
+            <div id="resumen_core" class="core-stats-overlay"></div>
+        </div>
+        <div class="btn-group" style="display: flex; gap: 10px;">
+            <button class="btn" style="flex: 2; box-shadow: 0 0 8px var(--accent);" onclick="copiarWhatsApp()">WHATSAPP
+                📋</button>
+            <button class="btn"
+                style="flex: 1; background: #222; color: var(--accent); border:1px solid var(--accent); box-shadow: 0 0 5px var(--accent);"
+                onclick="prepararPDF()"> 💾 DATA CHIP
+            </button>
+            <button class="btn" style="flex: 0.5; background: var(--danger); color: #000;"
+                onclick="borrarDatos()">🗑️</button>
+        </div>
+    </div>
+
+    <datalist id="lista_supervisores"></datalist>
+    <datalist id="lista_operadores"></datalist>
+    <datalist id="lista_motivos_aprendidos"></datalist>
+
+    <script src="js/config.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

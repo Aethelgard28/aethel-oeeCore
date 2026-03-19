@@ -1,0 +1,18 @@
+{
+  "short_name": "AethelCore",
+  "name": "CORE FUSION V2.0 - VS CODE EDITION ⚡",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1183/1183672.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#030303",
+  "display": "standalone",
+  "scope": "./",
+  "theme_color": "#00ffff",
+  "description": "Sistema de Gestión de OEE y Reportes Core"
+}
